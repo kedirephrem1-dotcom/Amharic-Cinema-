@@ -1,111 +1,160 @@
 <!DOCTYPE html>
 <html lang="am">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Amharic Cinema - ሀገር በቀል</title>
-  <style>
-    *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
-    body{background:#0f172a;color:#f8fafc;padding:12px 12px 68px}
-    h1{font-size:1.2rem;color:#eab308;text-align:center;margin-bottom:10px}
-    .bar,.box{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;background:#1e293b;padding:10px;border-radius:8px;margin-bottom:12px}
-    input,select,button{padding:8px 10px;border-radius:6px;border:0;font-size:.9rem}
-    input{flex:1;min-width:140px}
-    button{background:#eab308;color:#000;font-weight:700;cursor:pointer}
-    .wa{background:#22c55e;color:#fff;text-decoration:none;padding:8px 12px;border-radius:6px;font-weight:700}
-    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-    .card{background:#1e293b;border-radius:8px;overflow:hidden;border:1px solid #334155}
-    video,.lock{width:100%;height:155px;background:#020617;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px}
-    .lock{color:#eab308;font-size:.9rem}
-    .meta{padding:10px}
-    .tag{font-size:.75rem;color:#94a3b8}
-    .prem{float:right;color:#eab308;font-weight:700}
-    #adm{display:none;width:100%;margin-top:8px}
-    footer{position:fixed;left:0;right:0;bottom:0;background:#020617;color:#cbd5e1;text-align:center;padding:10px;font-size:.85rem;border-top:1px solid #334155}
-  </style>
+  <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-  <h1>Amharic Cinema - ሀገር በቀል</h1>
-
-  <div class="bar">
-    <input id="q" placeholder="Search / ፈልግ..." oninput="render()">
-    <select id="cat" onchange="render()">
-      <option value="">All</option>
-      <option>Movie</option>
-      <option>Drama</option>
-      <option>Comedy</option>
-      <option>Music</option>
-    </select>
-    <button onclick="toggleAdmin()">Admin</button>
-    <div id="adm" class="bar">
-      <input id="pin" type="password" placeholder="PIN (1234)">
-      <button onclick="approve()">Approve</button>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+  <header class="border-b border-slate-800 bg-slate-900/80 sticky top-0 z-10">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-xl font-bold tracking-tight">Amharic Cinema - ሀገር በቀል</h1>
+        <p class="text-xs text-slate-400">Curated video catalog</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <select id="categoryFilter" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-sm">
+          <option value="all">All Categories</option>
+          <option value="Drama">Drama</option>
+          <option value="Music">Music</option>
+          <option value="Culture">Culture</option>
+        </select>
+        <button id="adminToggle" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-3 py-1.5 rounded-lg text-sm">
+          Admin
+        </button>
+      </div>
     </div>
-  </div>
+  </header>
 
-  <div class="box">
-    <div><b>Premium: 50 Birr</b> — Telebirr / CBE Birr: <b>+251 911 118 015</b></div>
-    <a class="wa" target="_blank" rel="noopener" href="https://wa.me/211981788808?text=Hello%20Ephrem%2C%20I%20paid%2050%20Birr%20for%20Amharic%20Cinema">WhatsApp Receipt</a>
-  </div>
+  <main class="max-w-5xl mx-auto px-4 py-6 space-y-6">
+    <section id="adminPanel" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-semibold text-amber-400">Admin Console</h2>
+        <span id="videoCount" class="text-xs bg-slate-800 px-2.5 py-1 rounded-full text-slate-300">0 videos</span>
+      </div>
 
-  <div class="grid" id="grid"></div>
-  <footer>Manager Ephrem Kedir | TAG PRIME</footer>
+      <div class="grid sm:grid-cols-3 gap-3">
+        <input id="titleInput" type="text" placeholder="Video Title" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+        <select id="categoryInput" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+          <option value="Drama">Drama</option>
+          <option value="Music">Music</option>
+          <option value="Culture">Culture</option>
+        </select>
+        <input id="urlInput" type="url" placeholder="Direct Video URL (https://...mp4)" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button id="addVideoBtn" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-4 py-2 rounded-lg text-sm">
+          Add Video
+        </button>
+        <button id="exportJsonBtn" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-2 rounded-lg text-sm">
+          Export JSON
+        </button>
+        <label class="bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-2 rounded-lg text-sm cursor-pointer">
+          Import JSON
+          <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
+        </label>
+      </div>
+    </section>
+
+    <section id="catalog" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></section>
+  </main>
 
   <script>
-    const ITEMS = [
-      {t:"1. DRAMA - Ye Fikir Libe / የፍቅር ልቤ",c:"Drama",d:"A love story in Addis Ababa.",p:0,u:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"},
-      {t:"2. አዲስ አበባ ሌሊት",c:"Movie",p:1,u:"https://www.w3schools.com/html/mov_bbb.mp4"},
-      {t:"3. ቀልድ በሀገርኛ",c:"Comedy",p:0,u:"https://www.w3schools.com/html/mov_bbb.mp4"},
-      {t:"4. የወንዝ ዳር ዜማ",c:"Music",p:0,u:"https://www.w3schools.com/html/mov_bbb.mp4"},
-      {t:"5. ጥላው የጠፋ ሰው",c:"Movie",p:1,u:"https://www.w3schools.com/html/mov_bbb.mp4"},
-      {t:"6. ቤተሰብ ድራማ",c:"Drama",p:0,u:"https://www.w3schools.com/html/mov_bbb.mp4"},
-      {t:"7. ሳቅ በሳቅ",c:"Comedy",p:1,u:"https://www.w3schools.com/html/mov_bbb.mp4"},
-      {t:"8. የባህል ዘፈኖች",c:"Music",p:0,u:"https://www.w3schools.com/html/mov_bbb.mp4"},
-      {t:"9. ጉዞ ወደ ሰሜን",c:"Movie",p:1,u:"https://www.w3schools.com/html/mov_bbb.mp4"},
-      {t:"10. ምስጢራዊው ደብዳቤ",c:"Drama",p:1,u:"https://www.w3schools.com/html/mov_bbb.mp4"}
+    const ADMIN_PIN = '1234';
+    const STORAGE_KEY = 'amharic_cinema_videos_v1';
+    const defaultVideos = [
+      { id: '1', title: 'Sample Cultural Clip', category: 'Culture', url: '' }
     ];
 
-    function toggleAdmin() {
-      const adm = document.getElementById("adm");
-      adm.style.display = adm.style.display === "flex" ? "none" : "flex";
-    }
+    let videos = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultVideos;
+    let isUnlocked = false;
 
-    function approve() {
-      const pin = document.getElementById("pin").value;
-      if (pin === "1234") {
-        localStorage.setItem("paid", "1");
-        alert("Approved");
-        render();
-      } else {
-        alert("Wrong PIN");
-      }
+    const catalogEl = document.getElementById('catalog');
+    const adminPanel = document.getElementById('adminPanel');
+    const videoCount = document.getElementById('videoCount');
+    const categoryFilter = document.getElementById('categoryFilter');
+
+    function saveVideos() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(videos));
+      render();
     }
 
     function render() {
-      const s = document.getElementById("q").value.toLowerCase();
-      const c = document.getElementById("cat").value;
-      const ok = localStorage.getItem("paid") === "1";
-      const grid = document.getElementById("grid");
+      const selected = categoryFilter.value;
+      const filtered = selected === 'all' ? videos : videos.filter(v => v.category === selected);
+      videoCount.textContent = `${videos.length} video${videos.length === 1 ? '' : 's'}`;
 
-      const filtered = ITEMS.filter(x => (!c || x.c === c) && x.t.toLowerCase().includes(s));
-      grid.innerHTML = filtered.map(x => {
-        const media = (x.p && !ok)
-          ? '<div class="lock">Premium (50 Birr)<br>Pay & send WhatsApp receipt</div>'
-          : `<video controls preload="none" src="${x.u}"></video>`;
-        const badge = x.p ? '<span class="prem">50 Birr</span>' : '';
-        return `
-          <div class="card">
-            ${media}
-            <div class="meta">
-              <span class="tag">${x.c}</span>${badge}
-              <div style="margin-top:4px;font-weight:700">${x.t}</div>
-              ${x.d ? `<p style="margin-top:6px;font-size:.85rem">${x.d}</p>` : ''}
-            </div>
+      catalogEl.innerHTML = filtered.map(v => `
+        <article class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden flex flex-col">
+          <div class="aspect-video bg-slate-950 flex items-center justify-center">
+            ${v.url
+              ? `<video controls preload="metadata" class="w-full h-full object-cover" src="${v.url}"></video>`
+              : `<span class="text-xs text-slate-500 px-4 text-center">No direct video URL set yet</span>`
+            }
           </div>
-        `;
-      }).join("");
+          <div class="p-3.5 flex items-center justify-between gap-2">
+            <div>
+              <h3 class="font-semibold text-sm">${v.title}</h3>
+              <p class="text-xs text-slate-400">${v.category}</p>
+            </div>
+            ${isUnlocked ? `<button onclick="deleteVideo('${v.id}')" class="text-xs text-rose-400 hover:text-rose-300">Delete</button>` : ''}
+          </div>
+        </article>
+      `).join('');
     }
 
+    window.deleteVideo = function(id) {
+      videos = videos.filter(v => v.id !== id);
+      saveVideos();
+    };
+
+    document.getElementById('adminToggle').addEventListener('click', () => {
+      if (!isUnlocked) {
+        const pin = prompt('Enter Admin PIN:');
+        if (pin !== ADMIN_PIN) return alert('Incorrect PIN.');
+        isUnlocked = true;
+      }
+      adminPanel.classList.toggle('hidden');
+      render();
+    });
+
+    document.getElementById('addVideoBtn').addEventListener('click', () => {
+      const title = document.getElementById('titleInput').value.trim();
+      const category = document.getElementById('categoryInput').value;
+      const url = document.getElementById('urlInput').value.trim();
+      if (!title) return alert('Please enter a video title.');
+      videos.unshift({ id: String(Date.now()), title, category, url });
+      document.getElementById('titleInput').value = '';
+      document.getElementById('urlInput').value = '';
+      saveVideos();
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(videos, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'amharic-cinema-catalog.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    document.getElementById('importJsonInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!Array.isArray(parsed)) throw new Error('Invalid format');
+        videos = parsed;
+        saveVideos();
+      } catch {
+        alert('Could not import JSON file.');
+      }
+      e.target.value = '';
+    });
+
+    categoryFilter.addEventListener('change', render);
     render();
   </script>
 </body>
