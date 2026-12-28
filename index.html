@@ -53,7 +53,7 @@
 
   <script>
     const ITEMS = [
-      {t:"1. ፍቅር እስከ መቃብር",c:"Drama",p:0,u:"https://www.w3schools.com/html/mov_bbb.mp4"},
+      {t:"1. DRAMA - Ye Fikir Libe / የፍቅር ልቤ",c:"Drama",d:"A love story in Addis Ababa.",p:0,u:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"},
       {t:"2. አዲስ አበባ ሌሊት",c:"Movie",p:1,u:"https://www.w3schools.com/html/mov_bbb.mp4"},
       {t:"3. ቀልድ በሀገርኛ",c:"Comedy",p:0,u:"https://www.w3schools.com/html/mov_bbb.mp4"},
       {t:"4. የወንዝ ዳር ዜማ",c:"Music",p:0,u:"https://www.w3schools.com/html/mov_bbb.mp4"},
@@ -99,6 +99,7 @@
             <div class="meta">
               <span class="tag">${x.c}</span>${badge}
               <div style="margin-top:4px;font-weight:700">${x.t}</div>
+              ${x.d ? `<p style="margin-top:6px;font-size:.85rem">${x.d}</p>` : ''}
             </div>
           </div>
         `;
